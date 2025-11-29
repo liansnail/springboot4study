@@ -1,0 +1,44 @@
+# Spring Boot 4.0 Study Project
+server:
+  port: 4040
+
+spring:
+  application:
+    name: springboot4study
+
+  # H2 Console for database exploration
+  h2:
+    console:
+      enabled: true
+      path: /h2
+
+  # JPA Configuration
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+
+  # API Versioning (Spring Boot 4.0 new feature!)
+  # Uncomment ONE strategy to test:
+  mvc:
+    apiversion:
+      default: 1.0.0
+      use:
+        header: X-API-Version
+        # query-parameter: api-version
+        # path-segment: 0
+        # media-type-parameter: version
+
+  # i18n Configuration
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+
+  # Thymeleaf Configuration
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8

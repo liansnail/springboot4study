@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{concept.apiVersioning} + ' - Spring Boot 4.0'">API Versioning - Spring Boot 4.0</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <!-- HTMX -->
+    <script th:src="@{/webjars/htmx.org/dist/htmx.min.js}"></script>
+</head>
+<body>
+    <!-- Background -->
+    <div class="bg-gradient"></div>
+
+    <!-- Lesson Overlay (always visible on this page) -->
+    <div class="lesson-overlay active" id="lessonOverlay">
+        <div class="lesson-header">
+            <a th:href="@{/}" class="lesson-close">✕</a>
+            <div class="lesson-progress-container">
+                <div class="lesson-progress-bar">
+                    <div class="lesson-progress-fill" id="progressFill" style="width: 16.66%"></div>
+                </div>
+                <div class="lesson-progress-text" id="progressText">Step 1 of 6</div>
+            </div>
+            <div class="lesson-xp">
+                <span>⭐</span>
+                <span id="xpCounter">0 XP</span>
+            </div>
+        </div>
+
+        <div class="lesson-content" id="lessonContent">
+            <!-- Step 1: What is API Versioning -->
+            <div class="lesson-step active" data-step="0">
+                <div class="step-icon">🔀</div>
+                <h2 class="step-title" th:text="#{lesson.apiVersioning.step1.title}">API 버전닝이란?</h2>
+                <p class="step-description" th:text="#{lesson.apiVersioning.step1.desc}">
+                    API 버전닝은 API의 여러 버전을 동시에 유지하면서 하위 호환성을 보장하는 방법입니다.
+                </p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <div class="code-header-title">
+                            <div class="code-header-dot"></div>
+                            <span th:text="#{lesson.apiVersioning.step1.why}">왜 필요한가요?</span>
+                        </div>
+                    </div>
+                    <pre class="code-content"><span class="code-comment">// v1: 기본 사용자 정보</span>
+{ <span class="code-property">"id"</span>: <span class="code-string">1</span>, <span class="code-property">"name"</span>: <span class="code-string">"김철수"</span> }
+
+<span class="code-comment">// v2: 확장된 사용자 정보 (기존 클라이언트 영향 없음!)</span>
+{ <span class="code-property">"id"</span>: <span class="code-string">1</span>, <span class="code-property">"fullName"</span>: <span class="code-string">"김철수"</span>, <span class="code-property">"department"</span>: <span class="code-string">"개발팀"</span> }</pre>
+                </div>
+            </div>
+
+            <!-- Step 2: 4 Versioning Strategies -->
+            <div class="lesson-step" data-step="1">
+                <div class="step-icon">📋</div>
+                <h2 class="step-title" th:text="#{lesson.apiVersioning.step2.title}">4가지 버전닝 전략</h2>
+                <p class="step-description" th:text="#{lesson.apiVersioning.step2.desc}">
+                    Spring Boot 4.0은 4가지 버전닝 전략을 지원합니다.
+                </p>
+
+                <div class="options-grid">
+                    <div class="interactive-card" onclick="selectOption(this)">
+                        <div class="card-option-header">
+                            <div class="card-option-icon" style="background: linear-gradient(135deg, rgba(88, 204, 2, 0.2), transparent); color: var(--lime);">H</div>
+                            <div>
+                                <div class="card-option-title" th:text="#{lesson.apiVersioning.strategy.header}">Header</div>
+                                <div class="card-option-subtitle">X-API-Version: 2.0</div>
+                            </div>
+                        </div>
+                        <div class="card-option-desc" th:text="#{lesson.apiVersioning.strategy.header.desc}">URL이 깔끔하게 유지됩니다.</div>
+                    </div>
+                    <div class="interactive-card" onclick="selectOption(this)">
+                        <div class="card-option-header">
+                            <div class="card-option-icon" style="background: linear-gradient(135deg, rgba(28, 176, 246, 0.2), transparent); color: var(--cyan);">?</div>
+                            <div>
+                                <div class="card-option-title" th:text="#{lesson.apiVersioning.strategy.query}">Query Param</div>
+                                <div class="card-option-subtitle">?version=2.0</div>
+                            </div>
+                        </div>
+                        <div class="card-option-desc" th:text="#{lesson.apiVersioning.strategy.query.desc}">브라우저에서 테스트하기 쉽습니다.</div>
+                    </div>
+                    <div class="interactive-card" onclick="selectOption(this)">
+                        <div class="card-option-header">
+                            <div class="card-option-icon" style="background: linear-gradient(135deg, rgba(255, 200, 0, 0.2), transparent); color: var(--amber);">/v</div>
+                            <div>
+                                <div class="card-option-title" th:text="#{lesson.apiVersioning.strategy.path}">Path Segment</div>
+                                <div class="card-option-subtitle">/v2/users</div>
+                            </div>
+                        </div>
+                        <div class="card-option-desc" th:text="#{lesson.apiVersioning.strategy.path.desc}">가장 직관적인 업계 표준 방식입니다.</div>
+                    </div>
+                    <div class="interactive-card" onclick="selectOption(this)">
+                        <div class="card-option-header">
+                            <div class="card-option-icon" style="background: linear-gradient(135deg, rgba(206, 130, 255, 0.2), transparent); color: var(--purple);">MT</div>
+                            <div>
+                                <div class="card-option-title" th:text="#{lesson.apiVersioning.strategy.media}">Media Type</div>
+                                <div class="card-option-subtitle">application/vnd.api.v2+json</div>
+                            </div>
+                        </div>
+                        <div class="card-option-desc" th:text="#{lesson.apiVersioning.strategy.media.desc}">가장 RESTful한 HTTP 시맨틱 방식입니다.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Spring Boot Configuration -->
+            <div class="lesson-step" data-step="2">
+                <div class="step-icon">⚙️</div>
+                <h2 class="step-title" th:text="#{lesson.apiVersioning.step3.title}">Spring Boot 설정</h2>
+                <p class="step-description" th:text="#{lesson.apiVersioning.step3.desc}">
+                    application.yml에 간단한 설정만 추가하면 됩니다.
+                </p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <div class="code-header-title">
+                            <div class="code-header-dot"></div>
+                            <span>application.yml</span>
+                        </div>
+                        <span class="code-lang">YAML</span>
+                    </div>
+                    <pre class="code-content"><span class="code-type">spring</span>:
+  <span class="code-type">mvc</span>:
+    <span class="code-type">apiversion</span>:
+      <span class="code-property">default</span>: <span class="code-string">1.0.0</span>
+      <span class="code-type">use</span>:
+        <span class="code-comment"># 4가지 중 하나 선택:</span>
+        <span class="code-property">header</span>: <span class="code-string">X-API-Version</span>
+        <span class="code-comment"># query-parameter: api-version</span>
+        <span class="code-comment"># path-segment: 0</span>
+        <span class="code-comment"># media-type-parameter: version</span></pre>
+                </div>
+            </div>
+
+            <!-- Step 4: Controller Implementation -->
+            <div class="lesson-step" data-step="3">
+                <div class="step-icon">💻</div>
+                <h2 class="step-title" th:text="#{lesson.apiVersioning.step4.title}">컨트롤러 구현</h2>
+                <p class="step-description" th:text="#{lesson.apiVersioning.step4.desc}">
+                    @ApiVersion 어노테이션으로 각 엔드포인트의 버전을 지정합니다.
+                </p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <div class="code-header-title">
+                            <div class="code-header-dot"></div>
+                            <span>UserController.java</span>
+                        </div>
+                        <span class="code-lang">Java</span>
+                    </div>
+                    <pre class="code-content"><span class="code-annotation">@RestController</span>
+<span class="code-annotation">@RequestMapping</span>(<span class="code-string">"/api/users"</span>)
+<span class="code-keyword">public class</span> <span class="code-type">UserController</span> {
+
+    <span class="code-annotation">@GetMapping</span>
+    <span class="code-annotation">@ApiVersion</span>(<span class="code-string">"1.0.0"</span>)
+    <span class="code-keyword">public</span> <span class="code-type">List</span>&lt;<span class="code-type">UserV1</span>&gt; <span class="code-property">getUsersV1</span>() {
+        <span class="code-comment">// 기본 정보만 반환</span>
+        <span class="code-keyword">return</span> userService.findAllV1();
+    }
+
+    <span class="code-annotation">@GetMapping</span>
+    <span class="code-annotation">@ApiVersion</span>(<span class="code-string">"2.0.0"</span>)
+    <span class="code-keyword">public</span> <span class="code-type">List</span>&lt;<span class="code-type">UserV2</span>&gt; <span class="code-property">getUsersV2</span>() {
+        <span class="code-comment">// 확장된 정보 반환</span>
+        <span class="code-keyword">return</span> userService.findAllV2();
+    }
+}</pre>
+                </div>
+            </div>
+
+            <!-- Step 5: Try it! (HTMX powered) -->
+            <div class="lesson-step" data-step="4">
+                <div class="step-icon">🧪</div>
+                <h2 class="step-title" th:text="#{lesson.apiVersioning.step5.title}">직접 테스트해보세요!</h2>
+                <p class="step-description" th:text="#{lesson.apiVersioning.step5.desc}">
+                    실제 API를 호출해서 v1과 v2의 응답 차이를 확인해보세요.
+                </p>
+
+                <div class="try-it-box">
+                    <div class="try-it-header">
+                        <span class="try-it-badge">LIVE API</span>
+                        <span class="try-it-title" th:text="#{lesson.apiVersioning.step5.liveApi}">실제 API 테스트</span>
+                    </div>
+                    <div class="api-buttons">
+                        <!-- HTMX-powered API calls (returns formatted HTML fragments) -->
+                        <button class="api-btn active"
+                                hx-get="/htmx/api/v1/users"
+                                hx-target="#apiResponse"
+                                hx-swap="innerHTML"
+                                data-version="v1">
+                            GET /api/v1/users
+                        </button>
+                        <button class="api-btn"
+                                hx-get="/htmx/api/v2/users"
+                                hx-target="#apiResponse"
+                                hx-swap="innerHTML"
+                                data-version="v2">
+                            GET /api/v2/users
+                        </button>
+                    </div>
+                    <div class="api-response" id="apiResponse">
+                        <span class="code-comment" th:text="'// ' + #{lesson.apiVersioning.step5.clickToTest}">// 버튼을 클릭해서 API를 호출하세요</span>
+                        <span id="apiLoading" class="htmx-indicator code-comment"><br/>// Loading...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 6: Summary -->
+            <div class="lesson-step" data-step="5">
+                <div class="step-icon">✅</div>
+                <h2 class="step-title" th:text="#{lesson.apiVersioning.step6.title}">핵심 정리</h2>
+                <p class="step-description" th:text="#{lesson.apiVersioning.step6.desc}">
+                    축하합니다! API 버전닝의 핵심 개념을 모두 배웠습니다.
+                </p>
+
+                <div class="code-block" style="background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));">
+                    <div class="code-header">
+                        <div class="code-header-title">
+                            <div class="code-header-dot"></div>
+                            <span th:text="#{lesson.apiVersioning.step6.learned}">오늘 배운 것</span>
+                        </div>
+                    </div>
+                    <pre class="code-content" style="font-family: 'Nunito', sans-serif; font-size: 16px; line-height: 2;">✅ <span th:text="#{lesson.apiVersioning.step6.item1}">API 버전닝이 왜 필요한지 이해했습니다</span>
+
+✅ <span th:text="#{lesson.apiVersioning.step6.item2}">4가지 버전닝 전략의 장단점을 배웠습니다</span>
+
+✅ <span th:text="#{lesson.apiVersioning.step6.item3}">Spring Boot 4.0에서 설정 방법을 알게 되었습니다</span>
+
+✅ <span th:text="#{lesson.apiVersioning.step6.item4}">@ApiVersion 어노테이션 사용법을 익혔습니다</span>
+
+✅ <span th:text="#{lesson.apiVersioning.step6.item5}">실제 API를 직접 테스트해봤습니다</span></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="lesson-footer">
+            <button class="btn-prev hidden" id="btnPrev" onclick="prevStep()">
+                ← <span th:text="#{btn.back}">이전</span>
+            </button>
+            <div class="step-dots" id="stepDots">
+                <div class="step-dot current" data-step="0" onclick="goToStep(0)"></div>
+                <div class="step-dot" data-step="1" onclick="goToStep(1)"></div>
+                <div class="step-dot" data-step="2" onclick="goToStep(2)"></div>
+                <div class="step-dot" data-step="3" onclick="goToStep(3)"></div>
+                <div class="step-dot" data-step="4" onclick="goToStep(4)"></div>
+                <div class="step-dot" data-step="5" onclick="goToStep(5)"></div>
+            </div>
+            <button class="btn-next" id="btnNext" onclick="nextStep()">
+                <span id="btnNextText" th:text="#{btn.next}">다음</span> →
+            </button>
+        </div>
+    </div>
+
+    <!-- Celebration Overlay -->
+    <div class="celebration-overlay" id="celebrationOverlay">
+        <div class="celebration-content">
+            <div class="celebration-icon">🎉</div>
+            <h2 class="celebration-title" th:text="#{celebrate.title}">레슨 완료!</h2>
+            <p class="celebration-subtitle" th:text="#{celebrate.subtitle}">API 버전닝에 대해 배웠습니다</p>
+            <div class="celebration-xp">
+                <span>⭐</span>
+                <span>+50 XP</span>
+            </div>
+            <a th:href="@{/}" class="btn-continue" onclick="closeCelebration()" th:text="#{btn.continue}">계속하기</a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

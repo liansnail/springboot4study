@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <!-- API Response Fragment - Swapped in by HTMX -->
+    <div th:fragment="response">
+        <span class="code-comment" th:text="'// ' + ${version} + ' Response - ' + ${#lists.size(users)} + ' users'"></span>
+        <pre th:if="${isV1}">[<th:block th:each="user, stat : ${users}">
+  {
+    <span class="code-property">"id"</span>: <span style="color: var(--amber);" th:text="${user.id}"></span>,
+    <span class="code-property">"name"</span>: <span class="code-string" th:text="'&quot;' + ${user.name} + '&quot;'"></span>,
+    <span class="code-property">"email"</span>: <span class="code-string" th:text="'&quot;' + ${user.email} + '&quot;'"></span>
+  }<th:block th:unless="${stat.last}">,</th:block></th:block>
+]</pre>
+        <pre th:unless="${isV1}">[<th:block th:each="user, stat : ${users}">
+  {
+    <span class="code-property">"id"</span>: <span style="color: var(--amber);" th:text="${user.id}"></span>,
+    <span class="code-property">"displayName"</span>: <span class="code-string" th:text="'&quot;' + ${user.displayName} + '&quot;'"></span>,
+    <span class="code-property">"email"</span>: <span class="code-string" th:text="'&quot;' + ${user.email} + '&quot;'"></span>,
+    <span class="code-property">"department"</span>: <span class="code-string" th:text="'&quot;' + ${user.department} + '&quot;'"></span>,
+    <span class="code-property">"createdAt"</span>: <span class="code-string" th:text="'&quot;' + ${user.createdAt} + '&quot;'"></span>
+  }<th:block th:unless="${stat.last}">,</th:block></th:block>
+]</pre>
+    </div>
+</body>
+</html>
